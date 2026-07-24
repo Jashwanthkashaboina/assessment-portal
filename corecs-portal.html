@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoreCS | Assessment Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #eef0f8;
+    --border: #e2e5f0;
+    --text: #1b1d2b;
+    --text-muted: #666b85;
+    --indigo: #6c5ce7;
+    --indigo-dark: #5644d1;
+    --mint: #17b8a6;
+    --amber: #e2a12b;
+    --red: #e0564f;
+    --shadow: 0 8px 24px rgba(30,32,60,0.08);
+    --shadow-lg: 0 20px 48px rgba(30,32,60,0.16);
+    --radius: 16px;
+    --disp: 'Space Grotesk', sans-serif;
+    --sans: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  [data-theme="dark"]{
+    --bg: #12141c;
+    --surface: #191c28;
+    --surface-2: #20243350;
+    --border: #2a2e40;
+    --text: #eef0fa;
+    --text-muted: #9297b3;
+    --shadow: 0 8px 24px rgba(0,0,0,0.35);
+    --shadow-lg: 0 20px 48px rgba(0,0,0,0.5);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    transition: background .25s ease, color .25s ease;
+    min-height: 100vh;
+  }
+  .container{ max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Nav ---------- */
+  .nav{
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 18px 0; border-bottom: 1px solid var(--border);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .brand .mark{
+    width:34px; height:34px; border-radius:9px;
+    background: linear-gradient(135deg, var(--indigo), var(--mint));
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--mono); font-weight:700; color:#fff; font-size:14px;
+  }
+  .brand .name{ font-family: var(--disp); font-weight:700; font-size:18px; }
+  .theme-toggle{
+    border:1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 20px; padding: 8px 16px; font-family: var(--mono); font-size:12px;
+    cursor:pointer; display:flex; align-items:center; gap:8px;
+  }
+  .theme-toggle:hover{ border-color: var(--indigo); }
+
+  .screen{ display:none; padding: 40px 0 80px; }
+  .screen.active{ display:block; }
+
+  /* ---------- Home hero ---------- */
+  .hero{ text-align:center; padding: 30px 0 10px; }
+  .hero .eyebrow{
+    font-family: var(--mono); font-size:12px; letter-spacing:2px; text-transform:uppercase;
+    color: var(--mint); margin-bottom: 10px;
+  }
+  .hero h1{ font-family: var(--disp); font-size: 42px; margin: 0 0 14px; font-weight:700; }
+  .hero h1 span{ color: var(--indigo); }
+  .hero p{ color: var(--text-muted); max-width: 560px; margin: 0 auto; font-size:16px; line-height:1.6; }
+
+  .stat-strip{
+    display:grid; grid-template-columns: repeat(4,1fr); gap:16px;
+    margin: 36px 0 46px;
+  }
+  @media (max-width:720px){ .stat-strip{ grid-template-columns: repeat(2,1fr);} }
+  .stat-card{
+    background: var(--surface); border:1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; text-align:center; box-shadow: var(--shadow);
+  }
+  .stat-card .n{ font-family: var(--disp); font-size: 26px; font-weight:700; color: var(--indigo); }
+  .stat-card .l{ font-size:12.5px; color: var(--text-muted); margin-top:4px; }
+
+  .section-title{ font-family: var(--disp); font-size:22px; font-weight:700; margin: 0 0 20px; }
+
+  .subject-grid{
+    display:grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
+  }
+  @media (max-width:720px){ .subject-grid{ grid-template-columns: 1fr; } }
+
+  .subject-card{
+    background: var(--surface); border:1px solid var(--border); border-radius: var(--radius);
+    padding: 26px; box-shadow: var(--shadow); cursor:pointer;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .subject-card:hover{ transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--indigo); }
+  .subject-card .icon{ font-size: 30px; margin-bottom: 10px; display:block; }
+  .subject-card h3{ font-family: var(--disp); font-size:19px; margin: 0 0 8px; }
+  .subject-card p{ color: var(--text-muted); font-size:13.5px; line-height:1.55; margin: 0 0 16px; min-height: 62px; }
+  .subject-card .tags{ font-family: var(--mono); font-size:11.5px; color: var(--mint); margin-bottom:16px; }
+  .meta-row{ display:flex; gap: 14px; flex-wrap:wrap; margin-bottom: 18px; }
+  .meta-pill{
+    font-family: var(--mono); font-size:11px; color: var(--text-muted);
+    background: var(--surface-2); border-radius: 8px; padding: 5px 10px;
+  }
+  .btn{
+    font-family: var(--sans); font-weight:600; font-size:14px;
+    border:none; border-radius: 10px; padding: 11px 20px; cursor:pointer;
+    transition: all .15s ease;
+  }
+  .btn.primary{ background: var(--indigo); color:#fff; }
+  .btn.primary:hover{ background: var(--indigo-dark); }
+  .btn.ghost{ background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn.ghost:hover{ border-color: var(--indigo); color: var(--indigo); }
+  .btn.block{ width:100%; }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; }
+
+  /* ---------- Subject detail ---------- */
+  .detail-card{
+    background: var(--surface); border:1px solid var(--border); border-radius: var(--radius);
+    padding: 40px; box-shadow: var(--shadow-lg); max-width: 640px; margin: 20px auto 0;
+    text-align:center;
+  }
+  .detail-card .icon{ font-size: 46px; }
+  .detail-card h2{ font-family: var(--disp); font-size:26px; margin: 10px 0 12px; }
+  .detail-card p.desc{ color: var(--text-muted); line-height:1.7; margin-bottom: 26px; }
+  .detail-stats{
+    display:grid; grid-template-columns: repeat(4,1fr); gap:12px; margin-bottom: 30px;
+  }
+  @media (max-width:560px){ .detail-stats{ grid-template-columns: repeat(2,1fr);} }
+  .detail-stats div{ background: var(--surface-2); border-radius:10px; padding: 14px 8px; }
+  .detail-stats .n{ font-family: var(--mono); font-weight:700; font-size:16px; color: var(--indigo); }
+  .detail-stats .l{ font-size:10.5px; color: var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:3px; }
+  .back-link{ font-family: var(--mono); font-size:12.5px; color: var(--text-muted); cursor:pointer; display:inline-block; margin-bottom:18px; }
+  .back-link:hover{ color: var(--indigo); }
+
+  .empty-note{
+    background: var(--surface-2); border: 1px dashed var(--border); border-radius: 10px;
+    padding: 16px; font-size: 13.5px; color: var(--text-muted); margin-top: 10px;
+  }
+
+  /* ---------- Quiz ---------- */
+  .quiz-topbar{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom: 18px; flex-wrap:wrap; gap:10px;
+  }
+  .quiz-subject-tag{ font-family: var(--mono); font-size:12px; color: var(--mint); }
+  .timer{
+    font-family: var(--mono); font-weight:700; font-size:15px;
+    background: var(--surface); border:1px solid var(--border); border-radius: 8px; padding: 6px 14px;
+  }
+  .timer.low{ color: var(--red); border-color: var(--red); }
+
+  .progress-wrap{ margin-bottom: 20px; }
+  .progress-track{ height: 8px; background: var(--surface-2); border-radius: 6px; overflow:hidden; }
+  .progress-fill{ height:100%; background: linear-gradient(90deg, var(--indigo), var(--mint)); transition: width .3s ease; }
+  .progress-info{ display:flex; justify-content:space-between; font-family: var(--mono); font-size:11.5px; color: var(--text-muted); margin-top:6px; }
+
+  .q-card{
+    background: var(--surface); border:1px solid var(--border); border-radius: var(--radius);
+    padding: 30px; box-shadow: var(--shadow); margin-bottom: 20px;
+  }
+  .q-card .qtag{ font-family: var(--mono); font-size:12px; color: var(--indigo); margin-bottom:10px; display:block; }
+  .q-card h3{ font-size:18px; line-height:1.6; margin:0 0 22px; white-space:pre-line; }
+  .option-row{
+    display:flex; gap:12px; align-items:flex-start; padding: 13px 16px; margin-bottom:9px;
+    border:1px solid var(--border); border-radius: 10px; cursor:pointer; font-size:14.5px; line-height:1.5;
+    transition: all .15s ease;
+  }
+  .option-row:hover{ border-color: var(--indigo); background: var(--surface-2); }
+  .option-row.selected{ border-color: var(--indigo); background: rgba(108,92,231,0.1); }
+  .opt-key{
+    font-family: var(--mono); font-weight:700; width:24px; height:24px; border-radius:50%;
+    background: var(--surface-2); display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0;
+  }
+  .option-row.selected .opt-key{ background: var(--indigo); color:#fff; }
+  .option-row.correct-answer{ border-color: var(--mint); background: rgba(23,184,166,0.12); }
+  .option-row.correct-answer .opt-key{ background: var(--mint); color:#fff; }
+  .option-row.wrong-answer{ border-color: var(--red); background: rgba(224,86,79,0.12); }
+  .option-row.wrong-answer .opt-key{ background: var(--red); color:#fff; }
+
+  .quiz-nav{ display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .quiz-nav .grp{ display:flex; gap:10px; }
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    display:none; position:fixed; inset:0; background: rgba(10,12,20,0.6);
+    align-items:center; justify-content:center; z-index:60; padding:20px;
+  }
+  .modal-overlay.active{ display:flex; }
+  .modal{
+    background: var(--surface); border-radius: var(--radius); padding:26px; max-width:400px; width:100%;
+    box-shadow: var(--shadow-lg); border:1px solid var(--border);
+  }
+  .modal h3{ font-family: var(--disp); margin:0 0 10px; }
+  .modal p{ color: var(--text-muted); font-size:14px; line-height:1.6; margin:0 0 18px; }
+  .modal-actions{ display:flex; gap:10px; justify-content:flex-end; }
+
+  /* ---------- Loading ---------- */
+  .loading-wrap{ text-align:center; padding: 80px 0; }
+  .spinner{
+    width:44px; height:44px; border-radius:50%; margin: 0 auto 18px;
+    border: 4px solid var(--surface-2); border-top-color: var(--indigo);
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+  .loading-wrap p{ font-family: var(--mono); font-size:13px; color: var(--text-muted); }
+
+  /* ---------- Results ---------- */
+  .result-hero{ text-align:center; margin-bottom: 30px; }
+  .result-hero .badge{
+    display:inline-block; font-family: var(--mono); font-size:13px; font-weight:700;
+    padding: 6px 16px; border-radius: 20px; margin-bottom: 14px;
+  }
+  .result-hero .badge.pass{ background: rgba(23,184,166,0.15); color: var(--mint); }
+  .result-hero .badge.fail{ background: rgba(224,86,79,0.15); color: var(--red); }
+  .result-hero h2{ font-family: var(--disp); font-size:38px; margin:0; }
+  .result-hero p{ color: var(--text-muted); margin-top:8px; }
+
+  .result-grid{ display:grid; grid-template-columns: repeat(4,1fr); gap:14px; margin-bottom: 30px; }
+  @media (max-width:720px){ .result-grid{ grid-template-columns: repeat(2,1fr);} }
+  .result-stat{ background: var(--surface); border:1px solid var(--border); border-radius: 12px; padding:18px; text-align:center; box-shadow: var(--shadow); }
+  .result-stat .n{ font-family: var(--disp); font-size:22px; font-weight:700; }
+  .result-stat .l{ font-size:11px; color: var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px; }
+  .result-stat.correct .n{ color: var(--mint); }
+  .result-stat.incorrect .n{ color: var(--red); }
+  .result-stat.skipped .n{ color: var(--amber); }
+
+  .review-item{ margin-bottom:14px; }
+  .status-pill{ font-family: var(--mono); font-size:11px; font-weight:700; padding:3px 10px; border-radius: 12px; }
+  .status-pill.correct{ background: rgba(23,184,166,0.15); color: var(--mint); }
+  .status-pill.incorrect{ background: rgba(224,86,79,0.15); color: var(--red); }
+  .status-pill.skipped{ background: rgba(226,161,43,0.15); color: var(--amber); }
+  .explain-box{
+    background: var(--surface-2); border-left:3px solid var(--indigo); padding: 10px 14px;
+    margin-top: 10px; font-size:13px; color: var(--text-muted); border-radius: 0 8px 8px 0;
+  }
+  .final-actions{ display:flex; justify-content:center; gap:12px; margin-top: 30px; }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position: fixed; bottom: 24px; left:50%; transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: var(--bg); font-family: var(--sans); font-size:13.5px;
+    padding: 12px 22px; border-radius: 10px; box-shadow: var(--shadow-lg);
+    opacity:0; pointer-events:none; transition: all .3s ease; z-index: 100;
+  }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body data-theme="light">
+<div class="container">
+  <div class="nav">
+    <div class="brand" onclick="goHome()">
+      <div class="mark">{ }</div>
+      <div class="name">CoreCS</div>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">🌙</span> <span id="theme-label">Dark</span></button>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="hero">
+      <div class="eyebrow">Placement &amp; core CS prep</div>
+      <h1>CoreCS <span>Assessment</span> Portal</h1>
+      <p>Master the fundamentals of Computer Science through interactive assessments.</p>
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat-card"><div class="n">4</div><div class="l">Core Subjects</div></div>
+      <div class="stat-card"><div class="n" id="stat-total-questions">45</div><div class="l">Total Question Bank</div></div>
+      <div class="stat-card"><div class="n">Timed</div><div class="l">Assessments</div></div>
+      <div class="stat-card"><div class="n">Instant</div><div class="l">Results</div></div>
+    </div>
+
+    <div class="section-title">Choose a subject</div>
+    <div class="subject-grid" id="subject-grid"></div>
+  </div>
+
+  <!-- SUBJECT DETAIL -->
+  <div class="screen" id="screen-detail">
+    <span class="back-link" onclick="goHome()">&larr; All subjects</span>
+    <div class="detail-card">
+      <span class="icon" id="detail-icon">📘</span>
+      <h2 id="detail-name">Subject</h2>
+      <p class="desc" id="detail-desc">Description</p>
+      <div class="detail-stats">
+        <div><div class="n" id="detail-qcount">0</div><div class="l">Questions</div></div>
+        <div><div class="n" id="detail-duration">0m</div><div class="l">Duration</div></div>
+        <div><div class="n" id="detail-difficulty">Mixed</div><div class="l">Difficulty</div></div>
+        <div><div class="n" id="detail-pass">60%</div><div class="l">Pass Mark</div></div>
+      </div>
+      <div id="detail-empty" class="empty-note" style="display:none;">Question bank for this subject hasn't been imported yet — check back soon.</div>
+      <button class="btn primary block" id="detail-start-btn" onclick="startQuiz()">Start Test</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-topbar">
+      <div class="quiz-subject-tag" id="quiz-subject-tag">// SUBJECT</div>
+      <div class="timer" id="timer-display">20:00</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="progress-info">
+        <span>Question <b id="qnum-current">1</b> / <span id="qnum-total">0</span></span>
+        <span><span id="answered-count">0</span> answered &middot; <span id="unanswered-count">0</span> unanswered</span>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <span class="qtag" id="q-tag">Q1</span>
+      <h3 id="question-text">Loading...</h3>
+      <div id="options-container"></div>
+    </div>
+
+    <div class="quiz-nav">
+      <div class="grp"><button class="btn ghost" id="btn-prev" onclick="prevQuestion()">&larr; Previous</button></div>
+      <div class="grp">
+        <button class="btn ghost" onclick="skipCurrent()">Skip</button>
+        <button class="btn primary" id="btn-next" onclick="nextQuestion()">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="screen" id="screen-loading">
+    <div class="loading-wrap">
+      <div class="spinner"></div>
+      <p>Evaluating your responses…</p>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="screen-results">
+    <div class="result-hero">
+      <span class="badge" id="result-badge">PASS</span>
+      <h2 id="result-score">0 / 0</h2>
+      <p id="result-pct">0% &middot; <span id="result-time">0:00</span> taken</p>
+    </div>
+    <div class="result-grid">
+      <div class="result-stat correct"><div class="n" id="r-correct">0</div><div class="l">Correct</div></div>
+      <div class="result-stat incorrect"><div class="n" id="r-incorrect">0</div><div class="l">Incorrect</div></div>
+      <div class="result-stat skipped"><div class="n" id="r-skipped">0</div><div class="l">Skipped</div></div>
+      <div class="result-stat"><div class="n" id="r-total">0</div><div class="l">Total</div></div>
+    </div>
+    <div class="section-title">Question Review</div>
+    <div id="review-container"></div>
+    <div class="final-actions">
+      <button class="btn ghost" onclick="goHome()">Back to Subjects</button>
+      <button class="btn primary" onclick="startQuiz()">Retake Test</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUBMIT CONFIRM MODAL -->
+<div class="modal-overlay" id="submit-modal">
+  <div class="modal">
+    <h3>Submit assessment?</h3>
+    <p>You've answered <b id="modal-answered">0</b> of <b id="modal-total">0</b> questions. Unanswered questions are marked incorrect. This can't be undone.</p>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">Keep Working</button>
+      <button class="btn primary" onclick="confirmSubmit()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== DATA (data-driven: add a subject by adding a config entry) ===================== */
+const SUBJECTS = {
+  dbms: {
+    name: "Database Management Systems", icon: "📘", tags: "SQL · ER Models · Normalization · Transactions",
+    desc: "Learn SQL, ER Models, Normalization, Transactions, Indexing, Concurrency Control, and Recovery.",
+    duration: 20, difficulty: "Mixed", pass: 60, 
+    questions: [
+      {q:"Which benefit of a DBMS is illustrated when a fee clerk can view only the fee status, whereas the principal can also view marks?",o:["Growth (Scalability)","Security","Speed (Indexing)","No Extra Copies"],a:1},
+      {q:"Flipkart stores every customer's shopping cart in a key-value database primarily because key-value systems offer what advantage?",o:["Table-level referential integrity","Ultra-fast look-ups via a simple key-value structure","Built-in ACID transactions for complex joins","Time-series data for analytics"],a:1},
+      {q:"The library's subject-based shelf organization mirrors how DBMS ______ accelerate searches by maintaining sorted references to data locations.",o:["Full-table scans","Clustered indexes (physically reorder data)","Non-clustered indexes (separate sorted references)","Transaction logs"],a:2},
+      {q:"In a three-tier DBMS architecture, which component issues SQL queries to the database server?",o:["Mobile client app","Application (middle) server","Web browser's JavaScript runtime","Load balancer"],a:1},
+      {q:"A personal inventory system built entirely in Microsoft Access on a single laptop exemplifies which architectural style?",o:["Two-tier","Three-tier","One-tier","Distributed"],a:2},
+      {q:"According to the CAP-theorem examples, UPI wallet payments favor which two guarantees during a network partition?",o:["Availability + Consistency","Consistency + Partition Tolerance","Availability + Partition Tolerance","Durability + Consistency"],a:1},
+      {q:"The hostel-warden portal, which displays only Roll No., Name, and Hostel Fee Status, operates at what level of abstraction?",o:["Physical level","Logical level","View level","File-system level"],a:2},
+      {q:"Which scenario best illustrates physical data independence?",o:["Splitting an Address column into Street, City, and Pin Code without updating the application code","Moving attendance files from HDDs to faster SSDs and adding a B-tree index, with no change to SQL queries","Creating a new Faculty table linked to Students by Roll No.","Granting the examination branch access to marks via an additional view"],a:1},
+      {q:"Altering the logical schema (e.g., breaking address into three columns) without rewriting other modules demonstrates:",o:["Physical independence","Logical independence","No independence","View-level caching"],a:1},
+      {q:"Which data model organises records strictly in a top-down parent-child tree where each child has exactly one parent?",o:["Object-Oriented Model","Hierarchical Model","Network Model","Entity–Relationship Model"],a:1},
+      {q:"A student belonging to several clubs, with each club linked back to many students, illustrates the need for a specific data model.",o:["Relational","Hierarchical","Network","Time-Series"],a:2},
+      {q:"During conceptual design, engineers draw entities like Student and Course connected by ENROLLED_IN. Which data model is being used?",o:["Entity–Relationship (ER)","Object-Oriented","Relational","Key-Value"],a:0},
+      {q:"A weak entity in an ER model MUST have:",o:["A many-to-many relationship","Total participation in its identifying relationship","Double-lined relationship diamond","Both B and C"],a:3},
+      {q:"A relationship where one A relates to many B's, and each B to exactly one A is classified as:",o:["M : N","1 : N","1 : 1","M : 1"],a:1},
+      {q:"Treating a relationship set and its participating entities as one higher-level unit so it can participate in another relationship is called:",o:["Specialization","Generalization","Aggregation","Composition"],a:2},
+      {q:"In the relational model, a single column whose values come from one domain is called a(n):",o:["Domain","Attribute","Tuple","Relation"],a:1},
+      {q:"Which statement correctly distinguishes a schema from an instance?",o:["Schema changes with every insert/delete; instance is fixed","Schema is the permanent structure; instance is the current rows","Schema lists current primary-key values; instance lists data types","Schema enforces referential integrity; instance enforces entity integrity"],a:0},
+      {q:"The integrity rule that forbids NULL values in a primary-key column is called:",o:["Key Constraint","Referential Integrity","Entity Integrity","Domain Constraint"],a:2},
+      {q:"A candidate key is defined as:",o:["Any unique attribute set, even with extras","A minimal super key—remove one attribute, and uniqueness breaks","The chosen official identifier of the table","A foreign-key reference to another table"],a:1},
+      {q:"Which rule is mandatory for a primary-key column (or set)?",o:["Must reference another relation's key","Must allow NULLs for optional rows","Must be unique and not NULL","Must include more than one attribute"],a:2},
+      {q:"Which statement is true of super keys, candidate keys, and primary keys?",o:["Every composite key is a candidate key","Every candidate key is also a super key","Every candidate key is minimal by definition","A primary key may contain duplicates if no foreign key uses it"],a:1},
+      {q:"Which schema violates 2NF?",o:["STUDENT(rollNo PK, name)","MARKS(rollNo PK, courseCode PK, grade, studentName)","COURSE(code PK, title, credits)","All comply"],a:1},
+      {q:"In BCNF, for every functional dependency X → Y, X must be:",o:["A non-minimal super key","A foreign key","A candidate key","A subset of Y"],a:2},
+      {q:"The ability to reconstruct the original relation without data loss after decomposition is called the _______ property.",o:["Dependency preservation","Lossless (non-additive) join","Partial-dependence removal","Referential integrity"],a:1},
+      {q:"Denormalisation refers to:",o:["Splitting a wide table into smaller ones","Combining normalized tables or including redundant data to reduce costly joins","Encrypting data so only DBAs can view it","Applying BCNF to all relations"],a:1},
+      {q:"Denormalisation is justified when the workload is mainly:",o:["Heavy on writes, light on reads","Write-once, read-never","Read-intensive with few updates","CPU-bound on triggers"],a:2},
+      {q:"The chief drawback of denormalising a schema is:",o:["Higher risk of update anomalies due to duplicated facts","Loss of primary-key enforcement","Mandatory distributed transactions for every write","Loss of the lossless-join property among the remaining tables"],a:0},
+      {q:"Durability is achieved through:",o:["Write-ahead logging (WAL)","Two-phase locking","Snapshot isolation","All of the above"],a:0},
+      {q:"The isolation level that blocks dirty reads but still allows non-repeatable reads is:",o:["Read Uncommitted","Read Committed","Repeatable Read","Serializable"],a:1},
+      {q:"Strict 2PL improves basic 2PL by:",o:["Releasing locks immediately after use","Holding all locks until commit/abort","Using timestamp ordering","Eliminating the shrinking phase"],a:1},
+      {q:"The SQL family used to grant or revoke privileges is:",o:["DML","DDL","DCL","TCL"],a:2},
+      {q:"After grouping rows, which clause filters entire groups based on aggregates?",o:["WHERE","HAVING","ORDER BY","LIMIT"],a:1},
+      {q:"Which aggregate counts all rows, including those with NULLs?",o:["COUNT (column_name)","COUNT (*)","AVG (column_name)","SUM (column_name)"],a:1},
+      {q:"Which index type physically orders table rows by the key itself?",o:["Secondary (non-clustered)","Primary (clustered)","Bitmap","Hash"],a:1},
+      {q:"Adding more machines and partitioning data across them to handle the load is called:",o:["Vertical scaling (scale-up)","Horizontal scaling (scale-out)","Query parallelism","Snapshot isolation"],a:1},
+      {q:"In RBAC, permissions are first attached to:",o:["Individual users","Database triggers","Roles","Stored procedures"],a:2}
+    ]
+  },
+  cn: {
+    name: "Computer Networks", icon: "🌐", tags: "TCP/IP · OSI · Routing · DNS · Security",
+    desc: "Practice TCP/IP, OSI Model, Routing, Switching, DNS, HTTP, Congestion Control, and Network Security.",
+    duration: 20, difficulty: "Mixed", pass: 60, 
+    questions: [
+        {q:"Which protocol ensures reliable communication?",o:["UDP","IP","TCP","FTP"],a:2},
+        {q:"Which protocol is used to transfer files over a network?",o:["HTTP","FTP","DHCP","SNMP"],a:1},
+        {q:"Which network is used within a single room or device range?",o:["PAN","LAN","MAN","WAN"],a:0},
+        {q:"Campus-wide network is an example of:",o:["WAN","MAN","CAN","PAN"],a:2},
+        {q:"Which architecture offers centralized control and better security?",o:["Peer-to-peer","Client-server"],a:1},
+        {q:"In peer-to-peer networks, devices are both:",o:["Clients only","Servers only","Clients and Servers","None of the above"],a:2},
+        {q:"Which topology connects all nodes to a central device?",o:["Bus","Ring","Star","Mesh"],a:2},
+        {q:"Which topology provides full redundancy?",o:["Mesh","Star","Bus","Ring"],a:0},
+        {q:"Which device works at the Data Link Layer (Layer 2)?",o:["Router","Switch","Modem","Repeater"],a:1},
+        {q:"What does a router do?",o:["Broadcasts data","Forwards packets between networks","Encrypts data","Stores web pages"],a:1},
+        {q:"Switches are better than hubs because they:",o:["Use more power","Flood all ports","Forward data intelligently","Are cheaper"],a:2},
+        {q:"Which device connects two different networks?",o:["Switch","Repeater","Router","Hub"],a:2},
+        {q:"Routers operate on which OSI layer?",o:["Transport","Network","Session","Data Link"],a:1},
+        {q:"What is the primary function of a firewall?",o:["Speed up connection","Filter network traffic","Provide IP addresses","Store files"],a:1},
+        {q:"Firewalls can block:",o:["Outgoing only","Incoming only","Both incoming and outgoing","None"],a:2},
+        {q:"The first step in a TCP 3-way handshake is:",o:["SYN","ACK","SYN-ACK","FIN"],a:0},
+        {q:"If the last ACK in handshake is lost, the sender:",o:["Closes connection","Retransmits SYN","Retransmits ACK","Waits or times out"],a:3},
+        {q:"Which delay is caused by the time to push data into the link?",o:["Propagation","Queuing","Transmission","Processing"],a:2},
+        {q:"Congestion mainly affects which type of delay?",o:["Processing","Propagation","Queuing","Transmission"],a:2},
+        {q:"IPv6 address size is:",o:["32-bit","64-bit","128-bit","256-bit"],a:2},
+        {q:"What is a benefit of using private IPs?",o:["Global accessibility","Cost saving","Easy routing","No need of NAT"],a:1},
+        {q:"Can a private IP access the Internet directly?",o:["Yes","No"],a:1},
+        {q:"What is the first thing that happens when we visit www.google.com?",o:["TCP connection","DNS resolution","HTTP request","IP assignment"],a:1},
+        {q:"Which is an example of one-to-many communication?",o:["Unicast","Multicast","Anycast","Broadcast"],a:1},
+        {q:"Which communication sends data to all nodes in the network?",o:["Unicast","Broadcast","Multicast","Anycast"],a:1},
+        {q:"A VPN provides:",o:["Physical security","Encrypted remote access","Faster internet","Static IP"],a:1},
+        {q:"Data at the Network layer is called:",o:["Frame","Segment","Packet","Bit"],a:2},
+        {q:"Subnetting is used to:",o:["Combine Ips","Allocate bandwidth","Divide IP space efficiently","Reduce security"],a:2},
+        {q:"DNS converts:",o:["IP to MAC","Domain to IP","Port to MAC","IP to Domain"],a:1},
+        {q:"Which DNS query type returns the full IP resolution to the client?",o:["Recursive","Iterative","Redundant","Cache-only"],a:0},
+        {q:"MAC address is unique to:",o:["IP","User","Device","Port"],a:2},
+        {q:"IP address is used for:",o:["Local communication only","Internet routing","Encryption","Hardware control"],a:1},
+        {q:"Flow control prevents:",o:["Packet loss from congestion","Address resolution","Network discovery","IP conflict"],a:0},
+        {q:"Which protocol provide no flow control or error correction?",o:["TCP","UDP","FTP","ICMP"],a:1},
+        {q:"Session layer is responsible for:",o:["Logical addressing","End-to-end delivery","Dialog control","Data encryption"],a:2}
+      ]
+  },
+  os: {
+    name: "Operating Systems", icon: "⚙️", tags: "Scheduling · Deadlocks · Paging · Sync",
+    desc: "Master Process Scheduling, Deadlocks, Memory Management, Paging, Synchronization, File Systems, and Virtual Memory.",
+    duration: 60, difficulty: "Mixed", pass: 60,
+    questions: [
+        // ---------- Introduction to Operating System ----------
+        {q:"What is the primary function of an Operating System?",o:["Store user data","Act as an interface between user and hardware","Perform calculations","Provide internet access"],a:1},
+        {q:"Which of the following is a type of real-time system?",o:["Windows 10","MS-DOS","Airbag deployment system","Android"],a:2},
+        {q:"In which mode does the OS have full access to hardware?",o:["User Mode","Safe Mode","Kernel Mode","BIOS Mode"],a:2},
+        {q:"A batch processing OS is best suited for:",o:["Gaming","Real-time response","Processing payrolls","Video calling"],a:2},
+        {q:"What is multiprogramming?",o:["Running programs in sequence","Running many programs with only one in memory","Keeping multiple programs in memory to utilize CPU efficiently","Running only one program at a time"],a:2},
+        {q:"A single process OS can?",o:["Run multiple applications","Only run one program at a time","Schedule tasks concurrently","Support real-time applications"],a:1},
+        {q:"Multitasking allows a user to?",o:["Switch between OSes","Run multiple programs at once","Use the OS without memory","Access admin features"],a:1},
+        {q:"Which OS structure runs everything in a single large kernel?",o:["Microkernel","Modular","Monolithic","Layered"],a:2},
+        {q:"Distributed systems are designed to?",o:["Operate on a single device","Manage databases","Coordinate multiple machines as one system","Replace cloud computing"],a:2},
+        {q:"What is a system call?",o:["A call made to another computer","An API for games","A way for programs to request services from the OS","A method to access kernel services from user programs"],a:2},
+        {q:"What does a microkernel do differently than a monolithic kernel?",o:["Runs everything in one block","Provides all services in kernel mode","Runs minimal services in kernel mode","Doesn't use memory"],a:2},
+        {q:"In which mode do applications typically run?",o:["Admin Mode","Kernel Mode","Safe Mode","User Mode"],a:3},
+        {q:"Which OS type is best for controlling industrial robots?",o:["Batch OS","Time-sharing OS","Real-Time OS","Multiprogramming OS"],a:2},
+        {q:"An operating system that switches rapidly between tasks is?",o:["Batch processing","Single user","Time-sharing","Real-time"],a:2},
+        {q:"APIs in OS are used to?",o:["Store data","Develop UI","Access hardware directly","Allow programs to use OS services"],a:3},
+
+        // ---------- Process Management ----------
+        {q:"What is the primary difference between a process and a program?",o:["A process is stored on disk, while a program runs in memory","A program is an active entity, while a process is a passive entity","A program is a passive entity, while a process is an active entity","Both are active entities"],a:2},
+        {q:"Which of the following best describes a process in an Operating System?",o:["A system call made by the OS","A static sequence of instructions","An executing instance of a program","A hardware-level operation"],a:2},
+        {q:"Which of the following is not a part of the Process Control Block (PCB)?",o:["CPU registers","Program counter","Stack pointer","Instruction Set Architecture (ISA)"],a:3},
+        {q:"When a context switch occurs, what happens to the PCB of the currently running process?",o:["It is deleted","It is updated and stored","It is moved to user space","It is flushed from memory"],a:1},
+        {q:"What is the correct sequence of process states in its lifecycle?",o:["Ready → Running → Terminated → Waiting","New → Ready → Running → Waiting → Terminated","Running → New → Waiting → Terminated","Ready → Waiting → Running → Terminated"],a:1},
+        {q:"A process is in the waiting state when:",o:["It is waiting to be assigned to the CPU","It is executing","It is waiting for I/O operation to complete","It is being terminated"],a:2},
+        {q:"Which of the following is true about threads?",o:["Threads have separate code and data segments","Each thread has its own PCB","Threads share code, data, and open files","Threads have less overhead than processes"],a:2},
+        {q:"Which component is unique to each thread and not shared?",o:["Code section","Data segment","Open files","Stack"],a:3},
+        {q:"Which of the following statements is true about threads vs processes?",o:["Context switching between threads is more expensive than between processes","Threads do not support parallelism","Threads are lighter and share the same memory space","Processes are preferred over threads for concurrent tasks"],a:2},
+        {q:"What is one advantage of user-level threads over kernel-level threads?",o:["Better CPU utilization","Kernel handles scheduling","Faster context switching","Direct access to hardware"],a:2},
+        {q:"In kernel-level threads, the thread management is done by:",o:["Application developer","Operating System","Compiler","Virtual machine"],a:1},
+        {q:"Which multithreading model maps many user threads to one kernel thread?",o:["One-to-One","Many-to-Many","Many-to-One","Two-Level Model"],a:2},
+        {q:"Which multithreading model allows the OS to create a sufficient number of kernel threads based on demand from user threads?",o:["Many-to-One","One-to-One","Many-to-Many","Two-to-One"],a:2},
+        {q:"Context switching is:",o:["Creating a new process","Saving and loading process state during a switch","Deleting an existing thread","Running two processes simultaneously"],a:1},
+        {q:"A CPU-bound process:",o:["Spends most of its time doing I/O operations","Requires minimal CPU and more I/O","Frequently yields the CPU","Spends most of its time performing computations"],a:3},
+
+        // ---------- CPU Scheduling ----------
+        {q:"Which of the following determines the next process to be executed on the CPU?",o:["Long-term scheduler","Short-term scheduler","Dispatcher","Medium-term scheduler"],a:1},
+        {q:"Which of the following is true about CPU-bound processes?",o:["Spend most of the time waiting for I/O","Always have higher priority","Perform most of their operations using the CPU","Require minimal CPU usage"],a:2},
+        {q:"Which component gives control of the CPU to the process selected by the scheduler?",o:["Long-term scheduler","Dispatcher","CPU controller","Ready queue"],a:1},
+        {q:"Which scheduling algorithm may lead to the convoy effect?",o:["First-Come, First-Served","Shortest Job First","Round Robin","Priority Scheduling"],a:0},
+        {q:"Which algorithm gives the minimum average waiting time if all burst times are known?",o:["FCFS","Shortest Job First","Round Robin","Priority Scheduling"],a:1},
+        {q:"In Round Robin, if the time quantum is too small, it leads to:",o:["Convoy effect","Process starvation","High context switching overhead","Better performance"],a:2},
+        {q:"Which algorithm is preemptive and selects the process with the least remaining burst time?",o:["FCFS","SJF","Shortest Remaining Time First (SRTF)","Round Robin"],a:2},
+        {q:"Which scheduling algorithm may cause starvation for low-priority processes?",o:["FCFS","Round Robin","Priority Scheduling","SJF"],a:2},
+        {q:"The scheduler that decides which job to admit into the system is called:",o:["Long-term scheduler","Short-term scheduler","Medium-term scheduler","Dispatcher"],a:0},
+        {q:"Which queue stores processes that are waiting to be assigned to the CPU?",o:["Job Queue","Ready Queue","Waiting Queue","Device Queue"],a:1},
+        {q:"Processes waiting for I/O are placed in the:",o:["Ready Queue","Waiting Queue","Swapped Queue","CPU Queue"],a:1},
+        {q:"Which scheduler may suspend and swap out processes to manage memory?",o:["Long-term","Medium-term","Short-term","I/O scheduler"],a:1},
+        {q:"In Multilevel Feedback Queue, processes can:",o:["Only run in one fixed queue","Not change priority","Move between queues based on behavior","Only run once"],a:2},
+        {q:"Which scheduling algorithm is best for time-sharing systems?",o:["FCFS","Round Robin","SJF","Priority Scheduling"],a:1},
+        {q:"A major disadvantage of SJF is:",o:["High overhead","Starvation of longer processes","Low CPU utilization","Low throughput"],a:1},
+        {q:"A Gantt chart is used to show:",o:["Memory allocation","I/O operations","Process execution order over time","Cache usage"],a:2},
+        {q:"Which of the following is NOT a CPU scheduling criterion?",o:["Turnaround time","CPU utilization","Throughput","Disk space"],a:3},
+        {q:"Aging in scheduling is used to:",o:["Refresh old processes","Prevent starvation","Increase time quantum","Remove finished jobs"],a:1},
+
+        // ---------- Process Synchronization ----------
+        {q:"What is the main purpose of process synchronization in an operating system?",o:["To increase memory size","To avoid deadlocks","To ensure correct sequence of execution when processes share resources","To reduce context switch time"],a:2},
+        {q:"Which of the following describes a race condition?",o:["Two processes access different resources simultaneously","A situation where concurrent access to shared data leads to unpredictable results depending on timing.","A deadlock due to two processes waiting for each other","A starvation scenario where one process never gets CPU time"],a:1},
+        {q:"In process synchronization, the Critical Section is:",o:["The part of the OS code that handles system calls","The segment where shared resources are accessed","The waiting queue of the process","The code segment responsible for I/O operations"],a:1},
+        {q:"Which of the following is not a condition for a solution to the Critical Section Problem?",o:["Mutual Exclusion","Deadlock Prevention","Progress","Bounded Waiting"],a:1},
+        {q:"Peterson's Solution works for how many processes?",o:["Only one","Two","Any number of processes","Exactly four"],a:1},
+        {q:"The Bakery Algorithm is mainly designed to:",o:["Eliminate starvation in CPU scheduling","Implement non-preemptive scheduling","Ensure fair access to the critical section","Detect and recover from deadlock"],a:2},
+        {q:"A binary semaphore can have how many possible values?",o:["Any non-negative integer","0 and 1","1 and 2","0 and -1"],a:1},
+        {q:"What distinguishes a counting semaphore from a binary semaphore?",o:["Binary semaphore allows multiple processes; counting allows only one","Counting semaphore uses only 0 and 1","Counting semaphore allows multiple instances of a resource","Binary semaphore is implemented using mutex"],a:2},
+        {q:"Which of the following hardware synchronization methods involves disabling interrupts?",o:["Compare and Swap","Test and Set","Spinlock","Disable Interrupts"],a:3},
+        {q:"The Test-and-Set instruction is used to:",o:["Enable interrupt handling","Avoid deadlocks","Set a flag to true and return its old value","Schedule CPU for I/O bound processes"],a:2},
+        {q:"In the Producer-Consumer problem, the shared buffer is used to:",o:["Store OS logs","Communicate between kernel and hardware","Synchronize output to printer","Pass data between two processes using shared memory"],a:3},
+        {q:"What is the role of a mutex in synchronization?",o:["Used only for file protection","Ensures exclusive access to shared resources","Used to count waiting processes","Terminates processes after execution"],a:1},
+        {q:"A spinlock is most suitable when:",o:["Processes wait for a very long time","Lock is expected to be held briefly","Context switch overhead is negligible","Multithreading is not supported"],a:1},
+        {q:"A monitor in operating systems is:",o:["A physical device to watch processes","A low-level hardware synchronization tool","A high-level synchronization construct that provides mutual exclusion and condition synchronization","Used only in single-threaded environments"],a:2},
+        {q:"What is the purpose of a condition variable inside a monitor?",o:["To lock critical sections","To keep track of CPU-bound processes","To block a process until a certain condition is true","To switch the process to kernel mode"],a:2},
+
+        // ---------- Deadlock ----------
+        {q:"Which of the following best defines a deadlock in an operating system?",o:["A condition where a process uses excessive CPU time","A set of processes are waiting for each other indefinitely for resources","When all system resources are used simultaneously","When a process completes execution without releasing resources"],a:1},
+        {q:"Which of the following is not one of the necessary conditions for deadlock to occur?",o:["Mutual Exclusion","Preemption","Hold and Wait","Circular Wait"],a:1},
+        {q:"In the Hold and Wait condition for deadlock, a process:",o:["Must request all resources at once","Is preempted from all held resources","Is holding at least one resource and waiting to acquire others","Cannot proceed unless all resources are released"],a:2},
+        {q:"Which of the following strategies ensures deadlock prevention by avoiding Hold and Wait?",o:["Request all resources at once before execution","Allow circular wait to form","Use a timer to preempt processes","Randomly assign resources to processes"],a:0},
+        {q:"Which approach involves periodically checking for deadlocks by analyzing the system state?",o:["Deadlock Avoidance","Deadlock Detection","Deadlock Prevention","Deadlock Ignorance"],a:1},
+        {q:"What data structure is used in deadlock detection when each instance of a resource type is single?",o:["Wait-for Graph","Linked List","Resource Matrix","Allocation Table"],a:0},
+        {q:"Which statement correctly describes the Banker's Algorithm?",o:["It is used to detect circular wait conditions","It allocates resources to maximize CPU utilization","It ensures the system stays in a safe state before granting a request","It kills a process immediately if it causes a deadlock"],a:2},
+        {q:"A system is said to be in a safe state if:",o:["Deadlock is currently occurring","No process is executing","There exists a sequence to allocate resources such that all processes complete","At least one process has no allocated resource"],a:2},
+        {q:"In the context of deadlock recovery, what does resource preemption involve?",o:["Waiting for user input to release resources","Forcing a process to release its held resources","Avoiding the allocation of requested resources","Killing all blocked processes"],a:1},
+        {q:"Which of the following is true about Resource Allocation Graphs (RAGs)?",o:["Cycles always indicate a deadlock","A cycle in a RAG is a necessary but not sufficient condition for a deadlock if resources have multiple instances.","They help prevent race conditions","In RAGs, edges are only drawn from resources to processes"],a:1},
+
+        // ---------- Inter-process Communication ----------
+        {q:"Which of the following is true about message passing in IPC?",o:["It allows processes to share the same memory space","It requires processes to be on the same machine","Communication occurs through sending and receiving messages","It is faster than shared memory communication in all cases"],a:2},
+        {q:"What is a key advantage of shared memory over message passing?",o:["It offers better synchronization control","It is more secure","It avoids the need for synchronization","It allows direct access to common data, leading to faster communication"],a:3},
+        {q:"Which IPC mechanism is unidirectional and used for parent-child communication?",o:["Socket","FIFO","Pipe","Signal"],a:2},
+        {q:"What distinguishes a FIFO (named pipe) from a regular pipe?",o:["FIFO can only be used within the same process","FIFO allows communication between unrelated processes","FIFO is bidirectional","FIFO doesn't require any file system support"],a:1},
+        {q:"Signals are typically used for:",o:["High-volume data transfer between processes","Low-level process control and simple notifications","Creating shared memory","Managing sockets and FIFOs"],a:1},
+
+        // ---------- Memory Management ----------
+        {q:"What is the main purpose of memory management in an operating system?",o:["To compress memory usage","To divide the CPU for multitasking","To allocate and protect memory for processes","To monitor hardware devices"],a:2},
+        {q:"The Memory Management Unit (MMU) is responsible for:",o:["Handling cache replacement","Translating logical addresses to physical addresses","Managing disk fragmentation","Swapping files"],a:1},
+        {q:"Which address is generated by the CPU during a program's execution?",o:["Physical address","Logical address","Virtual address","Swap address"],a:1},
+        {q:"Swapping is a technique where:",o:["Pages are locked in memory permanently","The CPU is exchanged between processes","A process is temporarily moved out of memory","Memory is copied to the hard drive"],a:2},
+        {q:"In internal fragmentation, memory is wasted:",o:["Between allocated and free blocks","Outside memory modules","Within allocated memory blocks","During disk I/O"],a:2},
+        {q:"Which allocation strategy scans from the location of the last allocation?",o:["First Fit","Best Fit","Worst Fit","Next Fit"],a:3},
+        {q:"In paging, a logical address is divided into:",o:["Page number and segment number","Frame number and offset","Page number and page offset","Segment and offset"],a:2},
+        {q:"The page table stores:",o:["Physical memory addresses of processes","Mapping of logical pages to physical frames","Process execution time","File descriptors"],a:1},
+        {q:"What is the main function of the Translation Lookaside Buffer (TLB)?",o:["Handling disk swapping","Reducing context switch time","Caching recent page table entries","Storing memory allocation algorithms"],a:2},
+        {q:"Which paging scheme uses a page table where each entry points to another page table?",o:["Segmentation","Inverted Paging","Multilevel Paging","Direct Mapping"],a:2},
+        {q:"In segmentation, a logical address consists of:",o:["Segment number and offset","Page number and frame","Block and byte","Page and segment"],a:0},
+        {q:"Which of the following is true about segmented paging?",o:["Pages are divided into segments","Segments are divided into pages","It uses only virtual memory","No page table is used"],a:1},
+        {q:"Which memory allocation method often causes the least internal fragmentation?",o:["Fixed partitioning","Best Fit","Worst Fit","First Fit"],a:1},
+        {q:"What does virtual memory enable a process to do?",o:["Run without CPU access","Access disk files directly","Use more memory than physically available","Disable swapping"],a:2},
+        {q:"In demand paging, pages are:",o:["Pre-loaded into memory","Loaded only when needed","Locked into cache","Copied to a new address"],a:1},
+        {q:"Which page replacement algorithm uses a queue and replaces the oldest page first?",o:["LRU","Optimal","FIFO","Random"],a:2},
+        {q:"Which page replacement algorithm uses future knowledge to minimize faults?",o:["FIFO","Optimal","LRU","Random"],a:1},
+        {q:"Thrashing occurs when:",o:["CPU overheats","Cache is full","The system spends most time swapping pages","The TLB is invalid"],a:2},
+        {q:"What is the role of caching in memory management?",o:["It stores future predictions","It replaces the page table","It provides fast access to frequently used data","It handles segmentation"],a:2},
+        {q:"What is the purpose of overlay in memory management?",o:["To implement page tables","To allow execution of large programs in small memory","To avoid fragmentation","To enhance CPU speed"],a:1},
+
+        // ---------- File Systems ----------
+        {q:"What is the primary purpose of a file system in an operating system?",o:["To compress data for storage","To allocate CPU time","To manage how data is stored and retrieved","To enhance security"],a:2},
+        {q:"Which of the following is a major advantage of using a file system?",o:["Unlimited memory allocation","Direct hardware access","Organized data storage and access","Reduced execution time"],a:2},
+        {q:"A key disadvantage of file systems is:",o:["Easy multi-user access","File corruption risks","Fixed file size","Automatic sorting of files"],a:1},
+        {q:"The access time, modification time, and permissions of a file are all examples of:",o:["File structure","File attributes","File types","File extensions"],a:1},
+        {q:"In sequential access file method:",o:["Records can be accessed in any order","Each record has a unique index","Records are accessed one by one, in order","Records can be accessed using offset."],a:2},
+        {q:"Which access method allows direct jump to any block of a file?",o:["Indexed","Sequential","Tree-based","Paged"],a:0},
+        {q:"Indexed access is most efficient when:",o:["Accessing records randomly","Appending data continuously","Using fixed-length records","Accessing large directories"],a:0},
+        {q:"In the single-level directory structure:",o:["Each user has their own directory","Directories form a tree","All files are placed in one directory","Files can be nested"],a:2},
+        {q:"Which directory structure allows efficient searching and shared subdirectories?",o:["Single-level","Two-level","Tree","DAG (Directed Acyclic Graph)"],a:3},
+        {q:"A special file in a file system refers to:",o:["A password-protected file","A file used for backups","Device files that represent hardware","Encrypted text files"],a:2},
+        {q:"In contiguous allocation, a file:",o:["Is stored in separate disk sectors","Can be stored in any available block","Occupies a sequence of adjacent blocks","Is allocated using a hash table"],a:2},
+        {q:"What is a major problem with linked allocation?",o:["It wastes memory","It requires large tables","Random access is inefficient/slow","Files cannot be modified"],a:2},
+        {q:"In indexed allocation, each file has:",o:["A pointer to the first block","A linked list of blocks","An index block containing pointers to all data blocks","A tree of block numbers"],a:2},
+        {q:"Which of the following is not a free space management technique?",o:["Bit vector","Grouping","Paging","Counting"],a:2},
+        {q:"In Unix file systems, the mount operation is used to:",o:["Compress files","Rename a file","Make a file system accessible under a directory","Format the disk"],a:2},
+
+        // ---------- Disk Management ----------
+        {q:"What is the primary purpose of disk management in an operating system?",o:["To manage RAM allocation","To control access to CPU registers","To manage storage devices and data organization","To schedule processes"],a:2},
+        {q:"Which of the following is not a component of disk structure?",o:["Platter","Track","Sector","Register"],a:3},
+        {q:"What does disk management do in an OS?",o:["Controls CPU frequency","Handles memory paging","Manages disk formatting, partitioning, and file system handling","Schedules I/O interrupts"],a:2},
+        {q:"In the context of disk scheduling, seek time refers to:",o:["Time to transfer data from disk to memory","Time to locate the correct sector on a track","Time to rotate the disk under the read/write head","Time to move the read/write head to the correct track"],a:3},
+        {q:"Which of the following is a disk scheduling algorithm that processes requests in the order they arrive?",o:["SSTF","SCAN","FCFS","C-LOOK"],a:2},
+        {q:"Which algorithm selects the disk I/O request closest to the current head position?",o:["FCFS","SSTF","C-SCAN","LOOK"],a:1},
+        {q:"Which disk scheduling algorithm moves the head in one direction, servicing requests, and then reverses direction?",o:["LOOK","SSTF","SCAN","C-LOOK"],a:2},
+        {q:"The C-SCAN algorithm differs from SCAN in that:",o:["It services requests only in one direction and jumps to the start","It ignores all incoming I/O requests","It sorts requests in ascending order","It provides better seek time than SSTF in all cases"],a:0},
+        {q:"In the LOOK algorithm, the disk arm:",o:["Goes to the end of the disk before reversing","Stops where there are no further requests in the current direction","Ignores the last track","Moves continuously without reversing"],a:1},
+        {q:"Which of the following algorithms is designed to reduce starvation in disk scheduling?",o:["FCFS","SSTF","SCAN","Random"],a:2}
+      ]
+  },
+  oop: {
+    name: "Object-Oriented Programming", icon: "💻", tags: "Classes · Inheritance · Polymorphism · Abstraction",
+    desc: "Assess your understanding of Classes, Objects, Inheritance, Polymorphism, Abstraction, Encapsulation, Exception Handling, and Design Principles.",
+    duration: 30, difficulty: "Mixed", pass: 60,
+    questions: [
+      {q:"Which of the following is not a feature of OOP?",o:["Encapsulation","Polymorphism","Compilation","Inheritance"],a:2,topic:"Core Concepts",exp:"Compilation is a programming concept, not an OOP principle. OOP is based on encapsulation, inheritance, and polymorphism."},
+      {q:"Which access modifier allows visibility within the same package only?",o:["private","protected","public","default"],a:3,topic:"Access Specifiers",exp:"Default (package-private) gives access only within the same package."},
+      {q:"Which access specifier makes class members accessible to derived classes but not outside the class?",o:["private","protected","public","friend"],a:1,topic:"Access Specifiers",exp:"Protected members are accessible in derived classes but not outside of the class hierarchy."},
+      {q:"Which of the following is true about 'protected' members?",o:["Only accessible within the same class","Accessible in same package and subclasses","Accessible everywhere","Accessible only in subclasses"],a:1,topic:"Access Specifiers",exp:"Protected gives access within the same package and to subclasses in other packages."},
+      {q:"Which statement is true about constructors in C++?",o:["Constructor returns a value","Constructor can be virtual","Constructors can be overloaded","Constructors cannot take parameters"],a:2,topic:"Constructors & Destructors",exp:"C++ supports constructor overloading with different parameter types."},
+      {q:"Which of the following is a correct way to overload constructors in Java?",o:["By changing access specifiers","By changing method name","By changing return type","By changing number/types of parameters"],a:3,topic:"Constructors & Destructors",exp:"Constructor overloading in Java is done by varying parameter lists."},
+      {q:"Which concept is violated if a constructor calls itself recursively without termination in C++/Java?",o:["Encapsulation","Abstraction","Infinite recursion (stack overflow)","Overloading"],a:2,topic:"Constructors & Destructors",exp:"Recursion without a base case leads to a stack overflow error."},
+      {q:"Which inheritance is not supported in Java but is in C++?",o:["Single","Multilevel","Multiple","Hierarchical"],a:2,topic:"Inheritance",exp:"Java does not support multiple inheritance using classes."},
+      {q:"What keyword does Java use to resolve method conflicts in multiple inheritance via interfaces?",o:["extends","override","implements","super"],a:3,topic:"Inheritance",exp:"super is used to specify which interface's method to call."},
+      {q:"In C++, what is the default visibility mode for class inheritance?",o:["public","private","protected","depends on access specifier"],a:1,topic:"Inheritance",exp:"C++ classes default to private inheritance unless specified otherwise."},
+      {q:"Which problem does virtual inheritance solve in C++?",o:["Constructor overloading","Diamond problem","Ambiguous operator overloading","Memory leak"],a:1,topic:"Inheritance",exp:"Virtual inheritance avoids multiple \"Base\" class copies in diamond structures."},
+      {q:"Function overloading is resolved during which time?",o:["Runtime","Compile-time","Execution","Interpretation"],a:1,topic:"Polymorphism",exp:"Overloading is compile-time polymorphism."},
+      {q:"Method overriding requires which condition in Java?",o:["Different method names","Same method signature in subclass","Same return type only","Final methods"],a:1,topic:"Polymorphism",exp:"Method overriding requires same name, signature, and return type."},
+      {q:"Which method cannot be overridden in Java?",o:["Static methods","Abstract methods","Public methods","None"],a:0,topic:"Polymorphism",exp:"Static methods are class-level and can't be overridden."},
+      {q:"In C++, what happens if a virtual function is not overridden in a derived class?",o:["Compile-time error","Parent's version gets called","Runtime error","Object slicing occurs"],a:1,topic:"Polymorphism",exp:"The base class version is called if not overridden."},
+      {q:"Which of the following is true about abstract classes in Java?",o:["Can be instantiated","Must contain abstract methods","Can contain constructors","Cannot have variables"],a:2,topic:"Abstraction",exp:"Abstract classes can have constructors and variables."},
+      {q:"Which statement is false about interfaces in Java?",o:["All methods are public and abstract by default","Interfaces support multiple inheritance","Can contain constructors","Can contain static methods"],a:2,topic:"Abstraction",exp:"Interfaces cannot have constructors."},
+      {q:"In C++, what makes a class abstract?",o:["A constructor","A destructor","At least one pure virtual function","No methods at all"],a:2,topic:"Abstraction",exp:"A class becomes abstract with at least one pure virtual function."},
+      {q:"Which of the following best represents encapsulation?",o:["Hiding data behind methods","Using inheritance","Overriding methods","Global variables"],a:0,topic:"Core Concepts",exp:"Encapsulation hides internal state using access modifiers."},
+      {q:"Which of the following cannot be achieved using abstraction?",o:["Hiding internal logic","Code modularity","Tight coupling","Implementation hiding"],a:2,topic:"Abstraction",exp:"Abstraction promotes loose coupling, not tight coupling."},
+      {q:"In Java, what happens if a subclass overrides a method and calls super.method() inside it?",o:["Infinite recursion","Calls parent class's method","Compile-time error","Method gets hidden"],a:1,topic:"Polymorphism",exp:"super.method() calls the overridden method in the parent class."},
+      {q:"In C++, what happens if you delete a derived class object using a base class pointer without a virtual destructor?",o:["Only base destructor called","Both destructors called","Segmentation fault","Compile-time error"],a:0,topic:"Constructors & Destructors",exp:"Not using a virtual destructor causes undefined behavior; only the base destructor is invoked."},
+      {q:"Which keyword is used in Java to prevent method overriding?",o:["final","static","abstract","protected"],a:0,topic:"Polymorphism",exp:"The final keyword prevents overriding."},
+      {q:"How much memory does a class occupy?",o:["Memory equal to all its members","Depends on number of member functions","Zero until object is created","Same as its parent class"],a:2,topic:"Memory Management",exp:"A class does not occupy memory until an object is created; memory is only allocated for instances (except shared static members)."},
+      {q:"Is it always necessary to create objects from a class?",o:["Yes, for every class","No, static members can be accessed without objects","Only in C++, not in Java","Only for abstract classes"],a:1,topic:"Static Members",exp:"It is not always required to create objects; static members can be accessed and used without an instance."},
+      {q:"Which of the following is true about static methods in Java?",o:["Can access instance variables","Belong to the object","Cannot be called from another static method","Can be called without creating object"],a:3,topic:"Static Members",exp:"Static methods are class-level and can be called without an object."},
+      {q:"In C++, static members are shared across:",o:["Only base class","Only objects","All objects of the class","Inherited classes only"],a:2,topic:"Static Members",exp:"Static members are common to all instances of a class."},
+      {q:"What is the size of an empty class in C++?",o:["0","1","2","Depends on compiler"],a:1,topic:"Memory Management",exp:"C++ allocates 1 byte to ensure unique addresses for objects."},
+      {q:"Which of the following can be overloaded but not overridden?",o:["static methods","virtual functions","constructors","destructors"],a:2,topic:"Constructors & Destructors",exp:"Constructors can't be inherited or overridden, but they can be overloaded."},
+      {q:"In Java, memory for objects is allocated using:",o:["malloc","new","calloc","constructor"],a:1,topic:"Memory Management",exp:"Java uses the new keyword to allocate memory."},
+      {q:"Which C++ operator is used to deallocate memory?",o:["free","malloc","delete","clear"],a:2,topic:"Memory Management",exp:"delete deallocates memory allocated using new."},
+      {q:"Java manages memory automatically using:",o:["Smart pointers","new/delete","Garbage Collection","Free ()"],a:2,topic:"Memory Management",exp:"Java's JVM includes a garbage collector."},
+      {q:"In Java, 'this' keyword refers to:",o:["Parent object","Static reference","Current object","Superclass"],a:2,topic:"Core Concepts",exp:"this refers to the current object instance."},
+      {q:"Which of the following can't be virtual in C++?",o:["Constructor","Member function","Destructor","Operator overload"],a:0,topic:"Constructors & Destructors",exp:"Constructors cannot be virtual in C++."},
+      {q:"Which of the following cannot be inherited in Java?",o:["final class","abstract class","interface","protected class"],a:0,topic:"Inheritance",exp:"Final classes cannot be extended."},
+      {q:"What will the following Java code output?\nclass Test {\n  public static void main(String[] args) {\n    Test t1 = new Test();\n    Test t2 = t1;\n    System.out.println(t1 == t2);\n  }\n}",o:["true","false","Compile error","Runtime error"],a:0,topic:"Memory Management",exp:"Both references point to the same object; hence true."},
+      {q:"In C++, which constructor is invoked if no arguments are passed?",o:["Copy constructor","Parameterized constructor","Default constructor","None"],a:2,topic:"Constructors & Destructors",exp:"The default constructor is used when no arguments are passed."},
+      {q:"In Java, what happens when we make an interface reference refer to a class object?",o:["Only methods of interface are accessible","All methods are accessible","Throws error","Calls constructor of interface"],a:0,topic:"Abstraction",exp:"Only methods declared in the interface are accessible through that reference."},
+      {q:"Can we create an object of abstract class in C++ using pointer?",o:["Yes, always","Yes, but only if not calling pure virtual methods","No","Yes, but can't instantiate it"],a:2,topic:"Abstraction",exp:"You cannot instantiate an abstract class, even via a pointer."},
+      {q:"Can an abstract class have a constructor in Java?",o:["No","Yes","Only if all methods are abstract","Only if it has no instance variables"],a:1,topic:"Abstraction",exp:"Abstract classes can have constructors for initialization."},
+      {q:"What is the output of the following Java code?\nclass Parent {\n  void show() { System.out.println(\"Parent\"); }\n}\nclass Child extends Parent {\n  void show() { System.out.println(\"Child\"); }\n}\nclass Test {\n  public static void main(String[] args) {\n    Parent p = new Child();\n    p.show();\n  }\n}",o:["Compile-time error","Child","Parent","Runtime exception"],a:1,topic:"Polymorphism",exp:"This is runtime polymorphism; the Child's overridden method is called."},
+      {q:"What will the C++ code below print?\nclass Base {\npublic:\n  virtual void show() { cout << \"Base\\n\"; }\n};\nclass Derived : public Base {\npublic:\n  void show() { cout << \"Derived\\n\"; }\n};\nint main() {\n  Base obj;\n  Derived d;\n  obj = d;\n  obj.show();\n}",o:["Base","Derived","Compile error","Undefined"],a:0,topic:"Polymorphism",exp:"Object slicing occurs when assigning a Derived object to a Base object by value; the Base version is called."},
+      {q:"Why use abstract class over interface in Java?",o:["You need multiple inheritance","You want to define method contracts only","You want to share common code","You want to use default methods"],a:2,topic:"Abstraction",exp:"Abstract classes allow sharing implementation logic among subclasses."},
+      {q:"What is called automatically when an object goes out of scope in C++?",o:["Destructor","Garbage collector","Free ()","Finalize"],a:0,topic:"Constructors & Destructors",exp:"The destructor is invoked automatically when an object goes out of scope."},
+      {q:"Which of the following is true about finalize() in Java?",o:["It must be manually called","It is guaranteed to execute before object is garbage collected","It is deprecated in Java 9+","It is used in C++ for memory cleanup"],a:2,topic:"Constructors & Destructors",exp:"finalize() is deprecated due to its unpredictability and performance issues."}
+
+    ]
+  }
+};
+
+let currentSubjectKey = null;
+let currentQ = 0;
+let answers = [];
+let timeLimitSeconds = 0;
+let timeLeft = 0;
+let timerInterval = null;
+let quizActive = false;
+let startTimestamp = null;
+
+/* ===================== INIT ===================== */
+function renderSubjectGrid(){
+  const grid = document.getElementById('subject-grid');
+  grid.innerHTML = '';
+  let totalQ = 0;
+  Object.keys(SUBJECTS).forEach(key=>{
+    const s = SUBJECTS[key];
+    totalQ += s.questions.length;
+    const card = document.createElement('div');
+    card.className = 'subject-card';
+    card.onclick = ()=> openDetail(key);
+    card.innerHTML = `
+      <span class="icon">${s.icon}</span>
+      <h3>${s.name}</h3>
+      <p>${s.desc}</p>
+      <div class="tags">// ${s.tags}</div>
+      <div class="meta-row">
+        <span class="meta-pill">${s.questions.length || '—'} Qs</span>
+        <span class="meta-pill">${s.duration}m</span>
+        <span class="meta-pill">${s.difficulty}</span>
+      </div>
+      <button class="btn primary block">Start Assessment</button>`;
+    grid.appendChild(card);
+  });
+  document.getElementById('stat-total-questions').textContent = totalQ;
+}
+
+function goHome(){
+  stopTimer();
+  quizActive = false;
+  showScreen('screen-home');
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function openDetail(key){
+  currentSubjectKey = key;
+  const s = SUBJECTS[key];
+  document.getElementById('detail-icon').textContent = s.icon;
+  document.getElementById('detail-name').textContent = s.name;
+  document.getElementById('detail-desc').textContent = s.desc;
+  document.getElementById('detail-qcount').textContent = s.questions.length;
+  document.getElementById('detail-duration').textContent = s.duration + 'm';
+  document.getElementById('detail-difficulty').textContent = s.difficulty;
+  document.getElementById('detail-pass').textContent = s.pass + '%';
+  const empty = document.getElementById('detail-empty');
+  const startBtn = document.getElementById('detail-start-btn');
+  if(s.questions.length === 0){
+    empty.style.display = 'block';
+    startBtn.disabled = true;
+    startBtn.textContent = 'Coming Soon';
+  } else {
+    empty.style.display = 'none';
+    startBtn.disabled = false;
+    startBtn.textContent = 'Start Test';
+  }
+  showScreen('screen-detail');
+}
+
+/* ===================== QUIZ ===================== */
+function startQuiz(){
+  const s = SUBJECTS[currentSubjectKey];
+  if(!s || s.questions.length === 0) return;
+  currentQ = 0;
+  answers = new Array(s.questions.length).fill(null);
+  timeLimitSeconds = s.duration * 60;
+  timeLeft = timeLimitSeconds;
+  quizActive = true;
+  startTimestamp = Date.now();
+  document.getElementById('quiz-subject-tag').textContent = '// ' + s.name;
+  document.getElementById('qnum-total').textContent = s.questions.length;
+  showScreen('screen-quiz');
+  renderQuestion();
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    updateTimerDisplay();
+    if(timeLeft <= 0){
+      clearInterval(timerInterval);
+      showToast('Time\'s up — auto-submitting your test');
+      evaluateAndShowResults();
+    }
+  }, 1000);
+}
+function stopTimer(){ clearInterval(timerInterval); }
+function updateTimerDisplay(){
+  const m = Math.floor(timeLeft/60), sec = timeLeft%60;
+  const el = document.getElementById('timer-display');
+  el.textContent = `${m}:${sec.toString().padStart(2,'0')}`;
+  el.classList.toggle('low', timeLeft <= 60);
+}
+
+function renderQuestion(){
+  const s = SUBJECTS[currentSubjectKey];
+  const item = s.questions[currentQ];
+  document.getElementById('q-tag').textContent = 'Q' + (currentQ+1);
+  document.getElementById('question-text').textContent = item.q;
+  document.getElementById('qnum-current').textContent = currentQ+1;
+  document.getElementById('progress-fill').style.width = (((currentQ)/(s.questions.length-1))*100) + '%';
+
+  const answeredCount = answers.filter(a=>a!==null).length;
+  document.getElementById('answered-count').textContent = answeredCount;
+  document.getElementById('unanswered-count').textContent = s.questions.length - answeredCount;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  const keys = ['A','B','C','D'];
+  item.o.forEach((opt, idx)=>{
+    const row = document.createElement('div');
+    row.className = 'option-row' + (answers[currentQ]===idx ? ' selected' : '');
+    row.innerHTML = `<span class="opt-key">${keys[idx]}</span><span>${opt}</span>`;
+    row.onclick = ()=>{ answers[currentQ] = idx; renderQuestion(); };
+    container.appendChild(row);
+  });
+
+  document.getElementById('btn-prev').disabled = (currentQ === 0);
+  document.getElementById('btn-next').textContent = (currentQ === s.questions.length-1) ? 'Submit Test' : 'Next →';
+}
+
+function nextQuestion(){
+  const s = SUBJECTS[currentSubjectKey];
+  if(currentQ < s.questions.length - 1){ currentQ++; renderQuestion(); }
+  else { requestSubmit(); }
+}
+function prevQuestion(){ if(currentQ > 0){ currentQ--; renderQuestion(); } }
+function skipCurrent(){
+  answers[currentQ] = null;
+  const s = SUBJECTS[currentSubjectKey];
+  if(currentQ < s.questions.length -1){ currentQ++; renderQuestion(); }
+}
+
+function requestSubmit(){
+  const s = SUBJECTS[currentSubjectKey];
+  const answered = answers.filter(a=>a!==null).length;
+  document.getElementById('modal-answered').textContent = answered;
+  document.getElementById('modal-total').textContent = s.questions.length;
+  document.getElementById('submit-modal').classList.add('active');
+}
+function closeModal(){ document.getElementById('submit-modal').classList.remove('active'); }
+function confirmSubmit(){ closeModal(); evaluateAndShowResults(); }
+
+/* prevent accidental refresh mid-assessment */
+window.addEventListener('beforeunload', function(e){
+  if(quizActive){ e.preventDefault(); e.returnValue = ''; }
+});
+
+function evaluateAndShowResults(){
+  quizActive = false;
+  stopTimer();
+  showScreen('screen-loading');
+  setTimeout(()=>{ renderResults(); }, 700); // simulated evaluation loading state
+}
+
+function renderResults(){
+  const s = SUBJECTS[currentSubjectKey];
+  let correct=0, incorrect=0, skipped=0;
+  s.questions.forEach((item,i)=>{
+    if(answers[i]===null) skipped++;
+    else if(answers[i]===item.a) correct++;
+    else incorrect++;
+  });
+  const total = s.questions.length;
+  const pct = Math.round((correct/total)*100);
+  const passed = pct >= s.pass;
+  const elapsed = timeLimitSeconds - timeLeft;
+  const em = Math.floor(elapsed/60), es = elapsed%60;
+
+  document.getElementById('result-badge').textContent = passed ? 'PASS' : 'FAIL';
+  document.getElementById('result-badge').className = 'badge ' + (passed ? 'pass':'fail');
+  document.getElementById('result-score').textContent = `${correct} / ${total}`;
+  document.getElementById('result-pct').innerHTML = `${pct}% &middot; <span id="result-time">${em}:${es.toString().padStart(2,'0')}</span> taken`;
+  document.getElementById('r-correct').textContent = correct;
+  document.getElementById('r-incorrect').textContent = incorrect;
+  document.getElementById('r-skipped').textContent = skipped;
+  document.getElementById('r-total').textContent = total;
+
+  const reviewContainer = document.getElementById('review-container');
+  reviewContainer.innerHTML = '';
+  const keys=['A','B','C','D'];
+  s.questions.forEach((item,i)=>{
+    const userIdx = answers[i];
+    const status = userIdx===null ? 'skipped' : (userIdx===item.a ? 'correct':'incorrect');
+    let optsHtml='';
+    item.o.forEach((opt,idx)=>{
+      let cls='option-row';
+      if(idx===item.a) cls+=' correct-answer';
+      else if(idx===userIdx && userIdx!==item.a) cls+=' wrong-answer';
+      optsHtml += `<div class="${cls}"><span class="opt-key">${keys[idx]}</span><span>${opt}</span></div>`;
+    });
+    const box = document.createElement('div');
+    box.className = 'q-card review-item';
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <span class="qtag" style="margin:0;">Q${i+1}</span>
+        <span class="status-pill ${status}">${status.toUpperCase()}</span>
+      </div>
+      <h3 style="font-size:15px;">${item.q}</h3>
+      ${optsHtml}
+      <div class="explain-box"><b>Why:</b> ${item.exp}</div>`;
+    reviewContainer.appendChild(box);
+  });
+
+  showScreen('screen-results');
+  showToast('Results are in');
+}
+
+/* ===================== THEME ===================== */
+// Apply saved theme when the page loads
+document.addEventListener("DOMContentLoaded", () => {
+  const savedTheme = localStorage.getItem("theme") || "light";
+  applyTheme(savedTheme);
+});
+
+function toggleTheme() {
+  const currentTheme = document.body.getAttribute("data-theme") || "light";
+  const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+  applyTheme(newTheme);
+
+  // Save preference
+  localStorage.setItem("theme", newTheme);
+}
+
+function applyTheme(theme) {
+  document.body.setAttribute("data-theme", theme);
+
+  document.getElementById("theme-icon").textContent =
+    theme === "dark" ? "☀️" : "🌙";
+
+  document.getElementById("theme-label").textContent =
+    theme === "dark" ? "Light" : "Dark";
+}
+
+/* ===================== TOAST ===================== */
+let toastTimeout;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(()=> t.classList.remove('show'), 3200);
+}
+
+/* ===================== BOOT ===================== */
+renderSubjectGrid();
+</script>
+</body>
+</html>
